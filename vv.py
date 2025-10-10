@@ -634,7 +634,15 @@ def sanitize_text(text):
     text = re.sub(r'\s+', ' ', text)
     text = re.sub(r'\n{3,}', '\n\n', text)
     
-    return text.strip
+    return text.strip()
+
+def scroll_to_top():
+    """Scroll to top of the page"""
+    st.markdown("""
+    <script>
+        window.scrollTo(0, 0);
+    </script>
+    """, unsafe_allow_html=True)
 
 # ----------------------------- PAGE CONFIG -----------------------------
 st.set_page_config(
@@ -901,7 +909,7 @@ st.markdown("""
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
-        cursor: pointer;
+        cursor: default;
         min-height: 120px; /* Reduced min-height */
         display: flex;
         flex-direction: column;
@@ -1295,15 +1303,6 @@ def generate_sme_content():
 def render_page_1():
     # Scroll to top when page loads
     scroll_to_top()
-    
-    st.markdown("""
-    <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Business Problem Analyzer</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Transform Business Challenges into Actionable Insights</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-def render_page_1():
     st.markdown("""
     <div class="content-header">
         <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Business Problem Analyzer</h1>
@@ -1549,15 +1548,6 @@ def render_page_1():
 def render_page_2():
     # Scroll to top when page loads
     scroll_to_top()
-    
-    st.markdown("""
-    <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Analysis Dashboard</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Comprehensive Insights into Your Business Challenge</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-def render_page_2():
     st.markdown("""
     <div class="content-header">
         <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Analysis Dashboard</h1>
@@ -1605,15 +1595,6 @@ def render_page_2():
 def render_page_3():
     # Scroll to top when page loads
     scroll_to_top()
-    
-    st.markdown("""
-    <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">VUIA Dimension Analysis</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Four Dimensions of Business Complexity</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-def render_page_3():
     st.markdown("""
     <div class="content-header">
         <h1 style="margin:0; font-size: 3rem; font-weight: 800;">VUIA Dimension Analysis</h1>
@@ -1651,7 +1632,7 @@ def render_page_3():
         
         st.markdown('</div>', unsafe_allow_html=True)
     
-    # VUIA Dimension Scores - SMALLER CARDS AND HORIZONTAL
+    # VUIA Dimension Scores - NON-CLICKABLE CARDS WITH SEPARATE BUTTONS
     with st.container():
         st.markdown("""
         <div class="content-card">
@@ -1672,27 +1653,22 @@ def render_page_3():
 
         for idx, (dimension, icon, css_class, description, questions) in enumerate(dimensions):
             score = st.session_state.dimension_scores[dimension]
-            is_selected = st.session_state.selected_dimension == dimension
             
             with cols[idx]:
-                 # Use a regular Streamlit button for actual selection logic
-                if st.button(
-                    f"{icon} {dimension}: {score:.1f}/5.0", 
-                    key=f"vuia_{dimension}", 
-                    use_container_width=True,
-                    type="primary" if is_selected else "secondary"
-                ):
-                    st.session_state.selected_dimension = dimension
-                    st.rerun()
-
-                # HTML for custom styling
+                # Dimension Card (NON-CLICKABLE)
                 st.markdown(f"""
-                <div class="dimension-card {css_class} {'active' if is_selected else ''}" style="margin-top: -1.5rem; border-color: transparent;">
+                <div class="dimension-card {css_class}" style="margin-top: -1.5rem; border-color: transparent; cursor: default;">
                     <div style="font-size: 1.8rem; margin-bottom: 0.5rem; color: #2c3e50;">{score:.1f}</div>
+                    <div style="font-size: 1.1rem; font-weight: bold; color: #2c3e50; margin-bottom: 0.5rem;">{dimension}</div>
                     <div style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 0.3rem;">{description}</div>
                     <div style="font-size: 0.7rem; color: #3498db; font-weight: 600;">{questions}</div>
                 </div>
                 """, unsafe_allow_html=True)
+                
+                # Separate Button for Detailed Report
+                if st.button(f"📋 View {dimension} Details", key=f"btn_{dimension}", use_container_width=True):
+                    st.session_state.selected_dimension = dimension
+                    st.rerun()
 
         st.markdown('</div>', unsafe_allow_html=True)
         
