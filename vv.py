@@ -486,31 +486,25 @@ def calculate_overall_score(dimension_scores):
     return 0.0
 
 def get_difficulty_level(score):
-    """Convert numerical score to difficulty level"""
-    if score <= 3.0:
-        return "EASY"
-    elif score <= 4.0:
-        return "MODERATE"
-    else:
+    """Convert numerical score to difficulty level - UPDATED LOGIC"""
+    if score < 4.0:  # 1 to 3.99 is "Not Hard"
+        return "NOT HARD"
+    else:  # 4.0 to 5.0 is "Hard"
         return "HARD"
 
 def get_difficulty_color(score):
     """Get color for difficulty level based on score"""
-    if score <= 3.0:
-        return "#27ae60"  # Green for Easy
-    elif score <= 4.0:
-        return "#f39c12"  # Orange/Yellow for Moderate
-    else:
-        return "#e74c3c"  # Red for Hard
+    if score < 4.0:  # Not Hard
+        return "#27ae60"  # Green
+    else:  # Hard
+        return "#e74c3c"  # Red
 
 def get_difficulty_background_color(score):
     """Get background color for difficulty level box"""
-    if score <= 3.0:
-        return "linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)"  # Light green for Easy
-    elif score <= 4.0:
-        return "linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%)"  # Light yellow for Moderate
-    else:
-        return "linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)"  # Light red for Hard
+    if score < 4.0:  # Not Hard
+        return "linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%)"  # Light green
+    else:  # Hard
+        return "linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%)"  # Light red
 
 def format_system_text(text):
     """Format system text by removing markdown and converting to bullet points"""
@@ -692,11 +686,22 @@ if 'show_vocabulary' not in st.session_state:
 # ----------------------------- CUSTOM CSS -----------------------------
 st.markdown("""
 <style>
-    /* Global Styles */
+    /* Global Styles - REMOVED WHITE BACKGROUND */
     .main {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         min-height: 100vh;
         font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+    
+    /* Remove white background from main content */
+    .main-content {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
     }
     
     /* Sidebar Styling */
@@ -736,23 +741,13 @@ st.markdown("""
         border-color: #2980b9;
     }
     
-    /* Main Content Styling */
-    .main-content {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(20px);
-        border-radius: 20px;
-        margin: 20px;
-        padding: 30px;
-        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
-        border: 1px solid rgba(255,255,255,0.2);
-    }
-    
+    /* Content Header - SMALLER SIZE */
     .content-header {
         background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
-        padding: 3rem 2rem;
-        border-radius: 20px;
-        margin-bottom: 2rem;
-        box-shadow: 0 15px 35px rgba(52, 152, 219, 0.3);
+        padding: 1.5rem 2rem !important; /* Reduced padding */
+        border-radius: 15px !important; /* Smaller radius */
+        margin: 10px 20px 1.5rem 20px !important; /* Reduced margins */
+        box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3) !important; /* Smaller shadow */
         color: white;
         text-align: center;
         border: none;
@@ -776,12 +771,13 @@ st.markdown("""
         100% { transform: translateX(100%); }
     }
     
+    /* Content Card - SMALLER SIZE for problem details */
     .content-card {
         background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-        border-radius: 20px;
-        padding: 2.5rem;
-        margin-bottom: 2rem;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        border-radius: 15px !important; /* Smaller radius */
+        padding: 1.5rem !important; /* Reduced padding */
+        margin: 10px 20px 1.5rem 20px !important; /* Reduced margins */
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important; /* Smaller shadow */
         border: 1px solid rgba(255,255,255,0.5);
         transition: all 0.4s ease;
         position: relative;
@@ -794,29 +790,29 @@ st.markdown("""
         top: 0;
         left: 0;
         right: 0;
-        height: 4px;
+        height: 3px !important; /* Thinner top border */
         background: linear-gradient(90deg, #3498db, #9b59b6, #e74c3c, #f39c12);
     }
     
     .content-card:hover {
-        box-shadow: 0 20px 60px rgba(0,0,0,0.15);
-        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.12) !important; /* Smaller hover shadow */
+        transform: translateY(-3px) !important; /* Less lift on hover */
     }
     
     /* Score Cards */
     .score-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 2rem;
-        margin: 2rem 0;
+        gap: 1.5rem !important; /* Reduced gap */
+        margin: 1.5rem 0 !important; /* Reduced margin */
     }
     
     .score-card {
         background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-        padding: 2.5rem;
-        border-radius: 20px;
+        padding: 1.5rem !important; /* Reduced padding */
+        border-radius: 15px !important; /* Smaller radius */
         text-align: center;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.08) !important; /* Smaller shadow */
         border: 1px solid rgba(255,255,255,0.5);
         transition: all 0.4s ease;
         position: relative;
@@ -840,8 +836,8 @@ st.markdown("""
     }
     
     .score-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+        transform: translateY(-5px) !important; /* Less lift */
+        box-shadow: 0 15px 35px rgba(0,0,0,0.12) !important; /* Smaller hover shadow */
     }
     
     .score-card-primary {
@@ -867,27 +863,27 @@ st.markdown("""
     /* Progress Bars */
     .progress-container {
         background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
-        border-radius: 15px;
-        padding: 2rem;
-        margin: 2rem 0;
-        box-shadow: inset 0 4px 15px rgba(0,0,0,0.1);
+        border-radius: 12px !important; /* Smaller radius */
+        padding: 1.5rem !important; /* Reduced padding */
+        margin: 1.5rem 0 !important; /* Reduced margin */
+        box-shadow: inset 0 3px 10px rgba(0,0,0,0.1) !important; /* Smaller shadow */
     }
     
     .progress-bar {
-        height: 16px;
+        height: 14px !important; /* Thinner bar */
         background: rgba(255,255,255,0.8);
-        border-radius: 10px;
+        border-radius: 8px !important; /* Smaller radius */
         overflow: hidden;
-        margin: 15px 0;
-        box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+        margin: 12px 0 !important; /* Reduced margin */
+        box-shadow: inset 0 1px 5px rgba(0,0,0,0.1) !important; /* Smaller shadow */
     }
     
     .progress-fill {
         height: 100%;
-        border-radius: 10px;
+        border-radius: 8px !important; /* Smaller radius */
         transition: width 0.8s ease;
         background: linear-gradient(90deg, #3498db, #9b59b6);
-        box-shadow: 0 2px 10px rgba(52, 152, 219, 0.5);
+        box-shadow: 0 1px 6px rgba(52, 152, 219, 0.5) !important; /* Smaller shadow */
     }
     
     /* Dimension Cards - SMALLER SIZE & HORIZONTAL */
@@ -895,22 +891,22 @@ st.markdown("""
         display: grid;
         /* Forced 4-column layout for horizontal arrangement */
         grid-template-columns: repeat(4, 1fr); 
-        gap: 1.5rem;
-        margin: 2rem 0;
+        gap: 1rem !important; /* Reduced gap */
+        margin: 1.5rem 0 !important; /* Reduced margin */
     }
     
     .dimension-card {
         background: white;
-        padding: 1rem; /* Smaller padding */
-        border-radius: 15px;
+        padding: 0.8rem !important; /* Smaller padding */
+        border-radius: 12px !important; /* Smaller radius */
         text-align: center;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important; /* Smaller shadow */
         border: 1px solid rgba(255,255,255,0.5);
         transition: all 0.3s ease;
         position: relative;
         overflow: hidden;
         cursor: default;
-        min-height: 120px; /* Reduced min-height */
+        min-height: 100px !important; /* Reduced min-height */
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -923,18 +919,18 @@ st.markdown("""
         top: 0;
         left: 0;
         right: 0;
-        height: 4px;
+        height: 3px !important; /* Thinner top border */
         background: linear-gradient(90deg, var(--card-color), transparent);
     }
     
     .dimension-card:hover {
-        transform: translateY(-5px) scale(1.03);
-        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        transform: translateY(-3px) scale(1.02) !important; /* Less lift and scale */
+        box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important; /* Smaller hover shadow */
     }
     
     .dimension-card.active {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        transform: translateY(-2px) !important; /* Less lift */
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15) !important; /* Smaller shadow */
         border: 2px solid var(--card-color);
     }
     
@@ -948,99 +944,100 @@ st.markdown("""
         background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
         color: white !important;
         border: none !important;
-        border-radius: 12px !important;
-        padding: 14px 28px !important;
+        border-radius: 10px !important; /* Smaller radius */
+        padding: 12px 24px !important; /* Reduced padding */
         font-weight: 600 !important;
         transition: all 0.3s ease !important;
-        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3) !important;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3) !important; /* Smaller shadow */
     }
     
     .stButton button:hover {
-        transform: translateY(-3px) !important;
-        box-shadow: 0 12px 30px rgba(52, 152, 219, 0.5) !important;
+        transform: translateY(-2px) !important; /* Less lift */
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4) !important; /* Smaller hover shadow */
     }
     
     /* Input Fields */
     .stTextInput>div>div>input, .stSelectbox>div>div>select {
-        border-radius: 12px !important;
+        border-radius: 10px !important; /* Smaller radius */
         border: 2px solid #e9ecef !important;
-        padding: 14px 18px !important;
-        font-size: 15px !important;
+        padding: 12px 16px !important; /* Reduced padding */
+        font-size: 14px !important; /* Slightly smaller font */
         transition: all 0.3s ease !important;
         background: rgba(255,255,255,0.9) !important;
     }
     
     .stTextInput>div>div>input:focus, .stSelectbox>div>div>select:focus {
         border-color: #3498db !important;
-        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1) !important;
-        transform: translateY(-2px);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1) !important; /* Smaller focus shadow */
+        transform: translateY(-1px); /* Less lift */
     }
     
     .stTextArea textarea {
-        border-radius: 12px !important;
+        border-radius: 10px !important; /* Smaller radius */
         border: 2px solid #e9ecef !important;
-        padding: 16px !important;
-        font-size: 15px !important;
+        padding: 14px !important; /* Reduced padding */
+        font-size: 14px !important; /* Slightly smaller font */
         transition: all 0.3s ease !important;
         background: rgba(255,255,255,0.9) !important;
+        height: 140px !important; /* Reduced height */
     }
     
     .stTextArea textarea:focus {
         border-color: #3498db !important;
-        box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1) !important;
-        transform: translateY(-2px);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1) !important; /* Smaller focus shadow */
+        transform: translateY(-1px); /* Less lift */
     }
     
     /* Analysis Sections */
     .analysis-section {
         background: linear-gradient(135deg, rgba(52, 152, 219, 0.05) 0%, rgba(155, 89, 182, 0.05) 100%);
-        border-radius: 15px;
-        padding: 2.5rem;
-        margin: 2rem 0;
-        border-left: 6px solid #3498db;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        border-radius: 12px !important; /* Smaller radius */
+        padding: 1.5rem !important; /* Reduced padding */
+        margin: 1.5rem 0 !important; /* Reduced margin */
+        border-left: 4px solid #3498db; /* Thinner border */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05) !important; /* Smaller shadow */
     }
     
     .question-response {
         background: white;
-        border-radius: 12px;
-        padding: 2rem;
-        margin: 1.5rem 0;
-        box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-        border-left: 5px solid #27ae60;
+        border-radius: 10px !important; /* Smaller radius */
+        padding: 1.5rem !important; /* Reduced padding */
+        margin: 1rem 0 !important; /* Reduced margin */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important; /* Smaller shadow */
+        border-left: 4px solid #27ae60; /* Thinner border */
         transition: all 0.3s ease;
     }
     
     .question-response:hover {
-        transform: translateX(5px);
-        box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+        transform: translateX(3px) !important; /* Less shift */
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1) !important; /* Smaller hover shadow */
     }
     
     /* Navigation Buttons for Dimensions */
     .nav-buttons {
         display: flex;
         justify-content: space-between;
-        margin: 2rem 0;
-        gap: 1rem;
+        margin: 1.5rem 0 !important; /* Reduced margin */
+        gap: 0.8rem !important; /* Reduced gap */
     }
     
     .nav-button {
         flex: 1;
-        padding: 1rem;
-        border-radius: 12px;
+        padding: 0.8rem !important; /* Reduced padding */
+        border-radius: 10px !important; /* Smaller radius */
         text-align: center;
         background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
         color: white;
         font-weight: 600;
         cursor: pointer;
         transition: all 0.3s ease;
-        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3) !important; /* Smaller shadow */
         border: none;
     }
     
     .nav-button:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 30px rgba(52, 152, 219, 0.5);
+        transform: translateY(-2px) !important; /* Less lift */
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4) !important; /* Smaller hover shadow */
     }
     
     .nav-button:disabled {
@@ -1057,7 +1054,7 @@ st.markdown("""
         }
         
         .content-card {
-            padding: 2rem;
+            padding: 1.2rem !important; /* Even smaller on mobile */
         }
         
         .dimension-grid {
@@ -1068,18 +1065,18 @@ st.markdown("""
     /* SME Section */
     .sme-section {
         background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-        border-radius: 15px;
-        padding: 2rem;
-        margin: 2rem 0;
-        border-left: 5px solid #3498db;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        border-radius: 12px !important; /* Smaller radius */
+        padding: 1.5rem !important; /* Reduced padding */
+        margin: 1.5rem 0 !important; /* Reduced margin */
+        border-left: 4px solid #3498db; /* Thinner border */
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05) !important; /* Smaller shadow */
     }
     
     /* Equal Button Container */
     .equal-buttons-container {
         display: flex;
-        gap: 1rem;
-        margin: 2rem 0;
+        gap: 0.8rem !important; /* Reduced gap */
+        margin: 1.5rem 0 !important; /* Reduced margin */
     }
     
     .equal-button {
@@ -1087,17 +1084,11 @@ st.markdown("""
         min-width: 0;
     }
     
-    /* Difficulty Level Box Colors */
-    .difficulty-easy {
+    /* Difficulty Level Box Colors - UPDATED FOR NEW LOGIC */
+    .difficulty-not-hard {
         background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%) !important;
         color: #155724 !important;
         border: 2px solid #c3e6cb !important;
-    }
-    
-    .difficulty-moderate {
-        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%) !important;
-        color: #856404 !important;
-        border: 2px solid #ffeaa7 !important;
     }
     
     .difficulty-hard {
@@ -1115,7 +1106,7 @@ def render_sidebar():
         st.markdown("""
         <div style="text-align: center; padding: 2rem 0 3rem 0;">
             <h2 style="color: black; margin: 0; font-size: 1.8rem; font-weight: 700;">🚀 Business Analyzer</h2>
-            <p style="color: #bdc3c7; margin: 0.5rem 0 0 0; font-size: 1rem;">Problem Complexity Assessment</p>
+            <p style="color: black; margin: 0.5rem 0 0 0; font-size: 1rem;">Problem Complexity Assessment</p>
         </div>
         """, unsafe_allow_html=True)
         
@@ -1305,8 +1296,8 @@ def render_page_1():
     scroll_to_top()
     st.markdown("""
     <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Business Problem Analyzer</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Transform Business Challenges into Actionable Insights</p>
+        <h1 style="margin:0; font-size: 2.5rem; font-weight: 800;">Business Problem Analyzer</h1>
+        <p style="margin:0; font-size: 1.2rem; opacity: 0.95; margin-top: 0.8rem;">Transform Business Challenges into Actionable Insights</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -1314,7 +1305,7 @@ def render_page_1():
     with st.container():
         st.markdown("""
         <div class="content-card">
-            <h3 style="color: #2c3e50; margin-bottom: 2rem; text-align: center; font-size: 1.8rem;">📋 Enter Problem Details</h3>
+            <h3 style="color: #2c3e50; margin-bottom: 1.5rem; text-align: center; font-size: 1.6rem;">📋 Enter Problem Details</h3>
         """, unsafe_allow_html=True)
         
         col1, col2 = st.columns(2)
@@ -1358,7 +1349,7 @@ def render_page_1():
         problem = st.text_area(
             "Describe Your Business Challenge",
             value=st.session_state.problem_statement,
-            height=180,
+            height=140,  # Reduced height
             placeholder="Describe your business problem in detail...\n\n• Current situation and context\n• Main challenges and pain points\n• Desired outcomes and objectives\n• Key stakeholders involved\n• Any constraints or limitations",
             key="page1_problem"
         )
@@ -1436,7 +1427,7 @@ def render_page_1():
         with st.container():
             st.markdown("""
             <div class="progress-container">
-                <h4 style="text-align: center; color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.3rem;">🔄 Analysis in Progress</h4>
+                <h4 style="text-align: center; color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.2rem;">🔄 Analysis in Progress</h4>
             """, unsafe_allow_html=True)
             
             progress = st.session_state.progress_value
@@ -1444,7 +1435,7 @@ def render_page_1():
             <div class="progress-bar">
                 <div class="progress-fill" style="width: {progress}%;"></div>
             </div>
-            <p style="text-align: center; color: #7f8c8d; margin: 0; font-size: 1.1rem;">Processing {progress}% complete</p>
+            <p style="text-align: center; color: #7f8c8d; margin: 0; font-size: 1rem;">Processing {progress}% complete</p>
             """, unsafe_allow_html=True)
             
             st.markdown('</div>', unsafe_allow_html=True)
@@ -1454,14 +1445,14 @@ def render_page_1():
         with st.container():
             st.markdown("""
             <div class="content-card">
-                <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.6rem;">📚 Extracted Vocabulary & Key Terms</h3>
+                <h3 style="color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.4rem;">📚 Extracted Vocabulary & Key Terms</h3>
             """, unsafe_allow_html=True)
             
             formatted_vocabulary = format_vocabulary_text(st.session_state.outputs['vocabulary'])
             
             st.markdown(f"""
             <div class="analysis-section">
-                <div style="line-height: 1.7; color: #2c3e50; white-space: pre-wrap; font-size: 1.1rem;">
+                <div style="line-height: 1.7; color: #2c3e50; white-space: pre-wrap; font-size: 1rem;">
                     {formatted_vocabulary}
                 </div>
             </div>
@@ -1485,9 +1476,9 @@ def render_page_1():
             <div class="progress-bar">
                 <div class="progress-fill" style="width: {score/5*100}%; background: {difficulty_color};"></div>
             </div>
-            <div style="text-align: center; margin-bottom: 2rem;">
-                <strong style="font-size: 1.3rem;">Overall Score: {score:.1f}/5.0</strong> • 
-                <span style="color: {difficulty_color}; font-weight: bold; font-size: 1.3rem;">{difficulty_level} Difficulty</span>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <strong style="font-size: 1.2rem;">Overall Score: {score:.1f}/5.0</strong> • 
+                <span style="color: {difficulty_color}; font-weight: bold; font-size: 1.2rem;">{difficulty_level}</span>
             </div>
             """, unsafe_allow_html=True)
             
@@ -1498,37 +1489,37 @@ def render_page_1():
             with col1:
                 st.markdown(f"""
                 <div class="score-card score-card-primary">
-                    <h4 style="margin:0; font-size: 1.1rem;">Overall Score</h4>
-                    <h2 style="margin:0; font-size: 3rem; margin: 1.5rem 0;">{score:.1f}/5.0</h2>
-                    <p style="margin:0; opacity: 0.9; font-size: 1rem;">Problem Complexity Rating</p>
+                    <h4 style="margin:0; font-size: 1rem;">Overall Score</h4>
+                    <h2 style="margin:0; font-size: 2.5rem; margin: 1rem 0;">{score:.1f}/5.0</h2>
+                    <p style="margin:0; opacity: 0.9; font-size: 0.9rem;">Problem Complexity Rating</p>
                 </div>
                 """, unsafe_allow_html=True)
             
             with col2:
                 # Apply dynamic CSS class based on difficulty level
-                difficulty_class = f"difficulty-{difficulty_level.lower()}"
+                difficulty_class = f"difficulty-{difficulty_level.lower().replace(' ', '-')}"
                 st.markdown(f"""
                 <div class="score-card {difficulty_class}">
-                    <h4 style="margin:0; font-size: 1.1rem;">Difficulty Level</h4>
-                    <h2 style="margin:0; font-size: 2.5rem; margin: 1.5rem 0;">{difficulty_level}</h2>
-                    <p style="margin:0; opacity: 0.9; font-size: 1rem;">Complexity Assessment</p>
+                    <h4 style="margin:0; font-size: 1rem;">Difficulty Level</h4>
+                    <h2 style="margin:0; font-size: 2rem; margin: 1rem 0;">{difficulty_level}</h2>
+                    <p style="margin:0; opacity: 0.9; font-size: 0.9rem;">Complexity Assessment</p>
                 </div>
                 """, unsafe_allow_html=True)
             
             st.markdown('</div>', unsafe_allow_html=True)
             
-                        # SME Section - CORRECTED FORMAT
+            # SME Section - CORRECTED FORMAT
             st.markdown("""
             <div class="sme-section">
-                <h4 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.4rem;">👨‍💼 Subject Matter Expert (SME) Recommendation & Justification</h4>
+                <h4 style="color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.3rem;">👨‍💼 Subject Matter Expert (SME) Recommendation & Justification</h4>
             </div>
             """, unsafe_allow_html=True)
             
             # SME Content with proper styling
             st.markdown("**SME:**")
             st.markdown(f"""
-            <div style="background: rgba(52, 152, 219, 0.05); padding: 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border-left: 4px solid #3498db;">
-                <p style="color: #2c3e50; margin: 0; font-size: 1.1rem; line-height: 1.6; text-align: justify;">
+            <div style="background: rgba(52, 152, 219, 0.05); padding: 1.2rem; border-radius: 8px; margin-bottom: 1.2rem; border-left: 3px solid #3498db;">
+                <p style="color: #2c3e50; margin: 0; font-size: 1rem; line-height: 1.6; text-align: justify;">
                     {sme_content}
                 </p>
             </div>
@@ -1537,8 +1528,8 @@ def render_page_1():
             # Justification Content with proper styling
             st.markdown("**Justification:**")
             st.markdown(f"""
-            <div style="background: rgba(39, 174, 96, 0.05); padding: 1.5rem; border-radius: 10px; border-left: 4px solid #27ae60;">
-                <p style="color: #2c3e50; margin: 0; font-size: 1.1rem; line-height: 1.6; text-align: justify;">
+            <div style="background: rgba(39, 174, 96, 0.05); padding: 1.2rem; border-radius: 8px; border-left: 3px solid #27ae60;">
+                <p style="color: #2c3e50; margin: 0; font-size: 1rem; line-height: 1.6; text-align: justify;">
                     {justification_content}
                 </p>
             </div>
@@ -1550,8 +1541,8 @@ def render_page_2():
     scroll_to_top()
     st.markdown("""
     <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">Analysis Dashboard</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Comprehensive Insights into Your Business Challenge</p>
+        <h1 style="margin:0; font-size: 2.5rem; font-weight: 800;">Analysis Dashboard</h1>
+        <p style="margin:0; font-size: 1.2rem; opacity: 0.95; margin-top: 0.8rem;">Comprehensive Insights into Your Business Challenge</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -1564,7 +1555,7 @@ def render_page_2():
         with st.container():
             st.markdown("""
             <div class="content-card">
-                <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.6rem;">📋 Business Problem Statement</h3>
+                <h3 style="color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.4rem;">📋 Business Problem Statement</h3>
             """, unsafe_allow_html=True)
             
             st.info(st.session_state.problem_statement)
@@ -1575,13 +1566,13 @@ def render_page_2():
         with st.container():
             st.markdown("""
             <div class="content-card">
-                <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.6rem;">🏢 Current System Analysis</h3>
+                <h3 style="color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.4rem;">🏢 Current System Analysis</h3>
             """, unsafe_allow_html=True)
             
             current_system_text = st.session_state.outputs['current_system']
             st.markdown(f"""
             <div class="analysis-section">
-                <div style="line-height: 1.7; color: #2c3e50; font-size: 1.1rem;">
+                <div style="line-height: 1.7; color: #2c3e50; font-size: 1rem;">
                     {current_system_text}
                 </div>
             </div>
@@ -1597,8 +1588,8 @@ def render_page_3():
     scroll_to_top()
     st.markdown("""
     <div class="content-header">
-        <h1 style="margin:0; font-size: 3rem; font-weight: 800;">VUIA Dimension Analysis</h1>
-        <p style="margin:0; font-size: 1.4rem; opacity: 0.95; margin-top: 1rem;">Four Dimensions of Business Complexity</p>
+        <h1 style="margin:0; font-size: 2.5rem; font-weight: 800;">VUIA Dimension Analysis</h1>
+        <p style="margin:0; font-size: 1.2rem; opacity: 0.95; margin-top: 0.8rem;">Four Dimensions of Business Complexity</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -1614,18 +1605,18 @@ def render_page_3():
     with st.container():
         st.markdown("""
         <div class="content-card">
-            <h3 style="color: #2c3e50; margin-bottom: 2rem; text-align: center; font-size: 1.8rem;">📊 Overall Difficulty Assessment</h3>
+            <h3 style="color: #2c3e50; margin-bottom: 1.5rem; text-align: center; font-size: 1.6rem;">📊 Overall Difficulty Assessment</h3>
         """, unsafe_allow_html=True)
         
         col1, col2, col3 = st.columns([1, 2, 1])
         with col2:
             st.markdown(f"""
             <div style="text-align: center;">
-                <div style="font-size: 5rem; font-weight: bold; color: {difficulty_color}; margin: 1rem 0;">
-                    {overall_score:.1f}<span style="font-size: 2.5rem; opacity: 0.7;">/5.0</span>
+                <div style="font-size: 4rem; font-weight: bold; color: {difficulty_color}; margin: 0.8rem 0;">
+                    {overall_score:.1f}<span style="font-size: 2rem; opacity: 0.7;">/5.0</span>
                 </div>
-                <div style="font-size: 1.8rem; font-weight: bold; color: #3498db; margin-bottom: 1.5rem;">
-                    {difficulty_level} DIFFICULTY
+                <div style="font-size: 1.5rem; font-weight: bold; color: #3498db; margin-bottom: 1.2rem;">
+                    {difficulty_level}
                 </div>
             </div>
             """, unsafe_allow_html=True)
@@ -1636,7 +1627,7 @@ def render_page_3():
     with st.container():
         st.markdown("""
         <div class="content-card">
-            <h3 style="color: #2c3e50; margin-bottom: 2rem; font-size: 1.8rem;">🔍 VUIA Dimension Scores</h3>
+            <h3 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.6rem;">🔍 VUIA Dimension Scores</h3>
         """, unsafe_allow_html=True)
         
         st.markdown('<div class="dimension-grid">', unsafe_allow_html=True)
@@ -1657,11 +1648,11 @@ def render_page_3():
             with cols[idx]:
                 # Dimension Card (NON-CLICKABLE)
                 st.markdown(f"""
-                <div class="dimension-card {css_class}" style="margin-top: -1.5rem; border-color: transparent; cursor: default;">
-                    <div style="font-size: 1.8rem; margin-bottom: 0.5rem; color: #2c3e50;">{score:.1f}</div>
-                    <div style="font-size: 1.1rem; font-weight: bold; color: #2c3e50; margin-bottom: 0.5rem;">{dimension}</div>
-                    <div style="font-size: 0.9rem; color: #7f8c8d; margin-bottom: 0.3rem;">{description}</div>
-                    <div style="font-size: 0.7rem; color: #3498db; font-weight: 600;">{questions}</div>
+                <div class="dimension-card {css_class}" style="margin-top: -1.2rem; border-color: transparent; cursor: default;">
+                    <div style="font-size: 1.5rem; margin-bottom: 0.4rem; color: #2c3e50;">{score:.1f}</div>
+                    <div style="font-size: 1rem; font-weight: bold; color: #2c3e50; margin-bottom: 0.4rem;">{dimension}</div>
+                    <div style="font-size: 0.8rem; color: #7f8c8d; margin-bottom: 0.2rem;">{description}</div>
+                    <div style="font-size: 0.6rem; color: #3498db; font-weight: 600;">{questions}</div>
                 </div>
                 """, unsafe_allow_html=True)
                 
@@ -1712,18 +1703,18 @@ def render_dimension_details(dimension_name):
     
     with st.container():
         st.markdown(f"""
-        <div class="content-card" style="border-left: 6px solid {info['color']}; margin-top: 2rem;">
-            <div style="display: flex; align-items: center; margin-bottom: 2rem;">
-                <span style="font-size: 3rem; margin-right: 1rem;">{info['icon']}</span>
+        <div class="content-card" style="border-left: 4px solid {info['color']}; margin-top: 1.5rem;">
+            <div style="display: flex; align-items: center; margin-bottom: 1.5rem;">
+                <span style="font-size: 2.5rem; margin-right: 0.8rem;">{info['icon']}</span>
                 <div>
-                    <h3 style="color: #2c3e50; margin: 0; font-size: 1.8rem;">{dimension_name} Analysis</h3>
-                    <p style="color: #7f8c8d; margin: 0.5rem 0 0 0; font-size: 1.1rem;">{info['description']}</p>
+                    <h3 style="color: #2c3e50; margin: 0; font-size: 1.6rem;">{dimension_name} Analysis</h3>
+                    <p style="color: #7f8c8d; margin: 0.4rem 0 0 0; font-size: 1rem;">{info['description']}</p>
                 </div>
                 <div style="margin-left: auto; text-align: right;">
-                    <div style="font-size: 2.5rem; font-weight: bold; color: {info['color']};">
-                        {dimension_score:.1f}<span style="font-size: 1.5rem; opacity: 0.7;">/5.0</span>
+                    <div style="font-size: 2rem; font-weight: bold; color: {info['color']};">
+                        {dimension_score:.1f}<span style="font-size: 1.2rem; opacity: 0.7;">/5.0</span>
                     </div>
-                    <div style="font-size: 1rem; color: #7f8c8d;">Dimension Score</div>
+                    <div style="font-size: 0.9rem; color: #7f8c8d;">Dimension Score</div>
                 </div>
             </div>
         """, unsafe_allow_html=True)
@@ -1737,8 +1728,8 @@ def render_dimension_details(dimension_name):
         
         # Questions for this dimension
         st.markdown("""
-        <div style="margin-top: 2rem;">
-            <h4 style="color: #2c3e50; margin-bottom: 1.5rem; font-size: 1.4rem;">📋 Detailed Assessment Questions</h4>
+        <div style="margin-top: 1.5rem;">
+            <h4 style="color: #2c3e50; margin-bottom: 1.2rem; font-size: 1.3rem;">📋 Detailed Assessment Questions</h4>
         """, unsafe_allow_html=True)
         
         for i, question in enumerate(info['questions'], 1):
@@ -1754,17 +1745,17 @@ def render_dimension_details(dimension_name):
                 
                 with st.container():
                     st.markdown(f"""
-                    <div class="question-response" style="border-left: 4px solid {info['color']};">
-                        <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
-                            <h5 style="color: #2c3e50; margin: 0; flex: 1; font-size: 1.2rem;">
+                    <div class="question-response" style="border-left: 3px solid {info['color']};">
+                        <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 0.8rem;">
+                            <h5 style="color: #2c3e50; margin: 0; flex: 1; font-size: 1.1rem;">
                                 Q{i}: {question_desc}
                             </h5>
-                            <div style="background: {info['color']}; color: white; padding: 0.5rem 1rem; border-radius: 8px; font-weight: bold; margin-left: 1rem;">
+                            <div style="background: {info['color']}; color: white; padding: 0.4rem 0.8rem; border-radius: 6px; font-weight: bold; margin-left: 0.8rem;">
                                 Score: {score:.1f}/5.0
                             </div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.7); padding: 1.5rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
-                            <p style="color: #2c3e50; line-height: 1.6; margin: 0; font-size: 1.1rem; white-space: pre-wrap;">{response}</p>
+                        <div style="background: rgba(255,255,255,0.7); padding: 1.2rem; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1);">
+                            <p style="color: #2c3e50; line-height: 1.6; margin: 0; font-size: 1rem; white-space: pre-wrap;">{response}</p>
                         </div>
                     </div>
                     """, unsafe_allow_html=True)
@@ -1805,7 +1796,7 @@ def main():
     # Render sidebar navigation
     render_sidebar()
     
-    # Main content container
+    # Main content container - NOW TRANSPARENT
     st.markdown('<div class="main-content">', unsafe_allow_html=True)
     
     # Run analysis if in progress
